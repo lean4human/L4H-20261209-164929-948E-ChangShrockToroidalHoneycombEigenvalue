@@ -9,5 +9,34 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-164929-948E-ChangShrockToroidalHoneycombEigenvalue",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $L=L_y$ be the even transverse width of a toroidal honeycomb-lattice strip, let $d=L-1$, and take $q$ and $v$ to be indeterminates. Write $T=T_{Z,\\mathrm{hc},L,d}$ for the Potts transfer operator on the degree-$d$ labelled connectivity states over $R=\\mathbb{Z}[q,v]$. Prove that for every even $L\\ge 2$ this operator has eigenvalue\n\n$$\n\\lambda=v^{2(L-1)}(v+q)^2.\n$$\n\nThat is, there exists a nonzero vector $w$ in this degree block such that $Tw=\\lambda w$.",
+          "title": "Chang–Shrock conjecture on the degree-(L−1) eigenvalue of the toroidal honeycomb Potts transfer matrix",
+          "value": "The transfer-matrix eigenvalues determine the contributions to the strip partition function. Identifying this eigenvalue gives an explicit factor of the characteristic polynomial of the degree-$L-1$ block for every admissible width."
+        },
+        "zh": {
+          "statement": "设 $L=L_y$ 为环面边界条件下蜂窝晶格条带的偶数横向宽度，取 $d=L-1$，并将 $q,v$ 视为未定元。记 $T=T_{Z,\\mathrm{hc},L,d}$ 为系数环 $R=\\mathbb{Z}[q,v]$ 上作用于 $d$ 次带标号连通态的 Potts 转移算子。证明对每个偶数 $L\\ge 2$，该算子都有特征值\n\n$$\n\\lambda=v^{2(L-1)}(v+q)^2.\n$$\n\n即该次数子空间中存在非零向量 $w$，满足 $Tw=\\lambda w$。",
+          "title": "Chang–Shrock 关于环面蜂窝晶格 Potts 转移矩阵 L−1 次块特征值的猜想",
+          "value": "转移矩阵的特征值决定条带配分函数中的各项贡献。确定这一特征值，可在各个允许的宽度下给出 $L-1$ 次转移块特征多项式的一个显式因子。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Shu-Chiuan Chang",
+          "Robert Shrock"
+        ],
+        "locator": "§V.C, printed p. 32, honeycomb conjecture after equation (5.20) and its Potts form in the last line of equation (5.21).",
+        "path": "README.md",
+        "prior_credit": "Chang and Shrock computed the eigenvalue at width four and conjectured it for all toroidal honeycomb widths in §V.C. TrureTuring gives an all-width Lean proof in ChangShrockToroidalHoneycomb.result at the cited revision.",
+        "revision": "6a5f2f91f13548b0ff6482326c4f78fb2a394e9f",
+        "sha256": "1668a279ecb0e42b065a5c60de1f9040f82381f886946467666d2db1fab875f4"
+      },
+      "state": "preparing",
+      "target_digest": "6d503f6a559e515884e0733ff1d9124b8a1fdad92635c78bd996074849e3eab5"
+    }
+  }
 }
