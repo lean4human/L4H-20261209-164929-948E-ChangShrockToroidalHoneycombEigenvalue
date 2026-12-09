@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "take $q$ and $v$ to be indeterminates. Write $T=T_{Z,\\mathrm{hc},L,d}$ for the Potts transfer operator on the degree-$d$ labelled connectivity states over $R=\\mathbb{Z}[q,v]$.",
+      "id": "potts-coefficients",
+      "lean_fragment": "/-- The coefficient ring with independent Potts variables `q` and `v`. -/\nabbrev ChangShrockHoneycomb.Coeff := MvPolynomial (Fin 2) ℤ\n\nnoncomputable def ChangShrockHoneycomb.q : ChangShrockHoneycomb.Coeff := MvPolynomial.X 0\nnoncomputable def ChangShrockHoneycomb.v : ChangShrockHoneycomb.Coeff := MvPolynomial.X 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The connectivity states form a basis of a free $R$-module. Each state has $L-1$ distinct marks, one per marked block. It either consists of $L$ singleton blocks with one unmarked site, or consists of one cyclically adjacent marked double block and $L-2$ marked singleton blocks.",
+      "id": "labelled-degree-block",
+      "lean_fragment": "def ChangShrockHoneycomb.Adjacent {L : ℕ} (i j : Fin L) : Prop :=\n  (i.val + 1) % L = j.val ∨ (j.val + 1) % L = i.val\n\n/-- Zero denotes the unmarked singleton. A degree `L - 1` state either has all\nsingletons or one adjacent double block carrying a single mark. -/\ndef ChangShrockHoneycomb.Native (L : ℕ) [NeZero L] (f : Fin L → Fin L) : Prop :=\n  (∃ σ : Equiv.Perm (Fin L), f = σ) ∨\n  ∃ (σ : Equiv.Perm (Fin L)) (i j : Fin L),\n    i ≠ j ∧ ChangShrockHoneycomb.Adjacent i j ∧ σ i = 0 ∧\n      f = Function.update (σ : Fin L → Fin L) i (σ j)\n\nabbrev ChangShrockHoneycomb.State (L : ℕ) [NeZero L] :=\n  {f : Fin L → Fin L // ChangShrockHoneycomb.Native L f}\n\nabbrev ChangShrockHoneycomb.Space (L : ℕ) [NeZero L] :=\n  ChangShrockHoneycomb.State L →₀ ChangShrockHoneycomb.Coeff",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $J_{a,b}$ act by joining the blocks of sites $a,b$. It fixes a state if the sites are in the same block, merges an unmarked singleton into a marked block when possible, and gives zero if the sites belong to different marked blocks.",
+      "id": "join",
+      "lean_fragment": "/-- Join the components of two sites, preserving the degree. -/\nnoncomputable def ChangShrockHoneycomb.join {L : ℕ} [NeZero L] (i j : Fin L) :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  Finsupp.linearCombination ChangShrockHoneycomb.Coeff fun s =>\n    if s.val i = s.val j then Finsupp.single s 1\n    else if s.val i = 0 then ChangShrockHoneycomb.ket (Function.update s.val i (s.val j))\n    else if s.val j = 0 then ChangShrockHoneycomb.ket (Function.update s.val j (s.val i))\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $D_i$ detach site $i$. It multiplies a state by $q$ at an unmarked singleton, splits off an unmarked singleton from a marked double block, and gives zero at a marked singleton. Extend these actions $R$-linearly.",
+      "id": "detach",
+      "lean_fragment": "/-- Detach a site, weighting a closed unmarked component by `q`. -/\nnoncomputable def ChangShrockHoneycomb.detach {L : ℕ} [NeZero L] (i : Fin L) :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  Finsupp.linearCombination ChangShrockHoneycomb.Coeff fun s =>\n    if s.val i = 0 then ChangShrockHoneycomb.q • Finsupp.single s 1\n    else if ∃ j, j ≠ i ∧ s.val j = s.val i then\n      ChangShrockHoneycomb.ket (Function.update s.val i 0)\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\begin{aligned}\nV &= \\prod_{i=1}^{L}(vI+D_i), \\\\\nH_1 &= \\prod_{i=1}^{L/2}(I+vJ_{2i-1,2i}), \\\\\nH_2 &= \\prod_{i=1}^{L/2}(I+vJ_{2i,2i+1}), \\\\\nT &= (VH_2)(VH_1).\n\\end{aligned}\n$$",
+      "id": "ordered-transfer",
+      "lean_fragment": "/-- The longitudinal product of equation (2.34), in increasing site order. -/\nnoncomputable def ChangShrockHoneycomb.vertical (L : ℕ) [NeZero L] :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  (List.ofFn fun i : Fin L =>\n    ChangShrockHoneycomb.v • (1 : Module.End ChangShrockHoneycomb.Coeff\n      (ChangShrockHoneycomb.Space L)) + ChangShrockHoneycomb.detach i).prod\n\n/-- The first and second transverse products of equation (2.34), using zero-based sites. -/\nnoncomputable def ChangShrockHoneycomb.horizontal (L : ℕ) [NeZero L] (second : Bool) :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  (List.ofFn fun k : Fin (L / 2) =>\n    (1 : Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L)) +\n      ChangShrockHoneycomb.v •\n        ChangShrockHoneycomb.join (Fin.ofNat L (2 * k.val + if second then 1 else 0))\n          (Fin.ofNat L (2 * k.val + (if second then 1 else 0) + 1))).prod\n\n/-- The honeycomb transfer operator of equation (2.35) in degree `L - 1`. -/\nnoncomputable def ChangShrockHoneycomb.transfer (L : ℕ) [NeZero L] :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  (ChangShrockHoneycomb.vertical L * ChangShrockHoneycomb.horizontal L true) *\n    (ChangShrockHoneycomb.vertical L * ChangShrockHoneycomb.horizontal L false)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every even $L\\ge 2$ this operator has eigenvalue\n\n$$\n\\lambda=v^{2(L-1)}(v+q)^2.\n$$\n\nThat is, there exists a nonzero vector $w$ in this degree block such that $Tw=\\lambda w$.",
+      "id": "admissible-widths",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (L : ℕ) (hL : 2 ≤ L) (_hEven : Even L),\n    letI : NeZero L := ⟨by omega⟩\n    ∃ w : ChangShrockHoneycomb.Space L, w ≠ 0 ∧\n      ChangShrockHoneycomb.transfer L w =",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\lambda=v^{2(L-1)}(v+q)^2.\n$$\n\nThat is, there exists a nonzero vector $w$ in this degree block such that $Tw=\\lambda w$.",
+      "id": "eigenvalue-and-direction",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (L : ℕ) (hL : 2 ≤ L) (_hEven : Even L),\n    letI : NeZero L := ⟨by omega⟩\n    ∃ w : ChangShrockHoneycomb.Space L, w ≠ 0 ∧\n      ChangShrockHoneycomb.transfer L w =\n        (ChangShrockHoneycomb.v ^ (2 * (L - 1)) *\n          (ChangShrockHoneycomb.v + ChangShrockHoneycomb.q) ^ 2) • w",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6a5f2f91f13548b0ff6482326c4f78fb2a394e9f",
+  "reading": {
+    "en": {
+      "contribution": "The target records a polynomial eigenvalue of the labelled degree-(L−1) transfer block for every even transverse width at least two.",
+      "credit": "Shu-Chiuan Chang and Robert Shrock conjectured the general case in the 2005 preprint after computing width four. The all-width Lean proof is credited to TrureTuring.",
+      "motivation": "Potts transfer eigenvalues give the possible exponential terms in the strip partition function as its length varies.",
+      "statement": "Let $L=L_y$ be the even transverse width of a toroidal honeycomb-lattice strip, let $d=L-1$, and take $q$ and $v$ to be indeterminates. Write $T=T_{Z,\\mathrm{hc},L,d}$ for the Potts transfer operator on the degree-$d$ labelled connectivity states over $R=\\mathbb{Z}[q,v]$. Prove that for every even $L\\ge 2$ this operator has eigenvalue\n\n$$\n\\lambda=v^{2(L-1)}(v+q)^2.\n$$\n\nThat is, there exists a nonzero vector $w$ in this degree block such that $Tw=\\lambda w$.",
+      "title": "Chang–Shrock conjecture on the degree-(L−1) eigenvalue of the toroidal honeycomb Potts transfer matrix"
+    },
+    "zh": {
+      "contribution": "命题刻画每个至少为 2 的偶数横宽下，带标号的 L−1 次转移块在整数多项式环上的一个特征值。",
+      "credit": "Shu-Chiuan Chang 和 Robert Shrock 在 2005 年预印本中计算宽度 4 的情形并提出一般猜想。覆盖所有目标宽度的 Lean 证明归于 TrureTuring。",
+      "motivation": "Potts 转移矩阵的特征值给出条带配分函数随重复单元个数变化时可能出现的指数项。",
+      "statement": "设 $L=L_y$ 为环面边界条件下蜂窝晶格条带的偶数横向宽度，取 $d=L-1$，并将 $q,v$ 视为未定元。记 $T=T_{Z,\\mathrm{hc},L,d}$ 为系数环 $R=\\mathbb{Z}[q,v]$ 上作用于 $d$ 次带标号连通态的 Potts 转移算子。证明对每个偶数 $L\\ge 2$，该算子都有特征值\n\n$$\n\\lambda=v^{2(L-1)}(v+q)^2.\n$$\n\n即该次数子空间中存在非零向量 $w$，满足 $Tw=\\lambda w$。",
+      "title": "Chang–Shrock 关于环面蜂窝晶格 Potts 转移矩阵 L−1 次块特征值的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-164929-948E-ChangShrockToroidalHoneycombEigenvalue",
+  "review_scope": {
+    "boundary_cases": "The preprint identifies L=4 as the least nondegenerate honeycomb width. At L=2 the same two-layer formulas use the two orientations of the unique transverse pair.",
+    "correspondence": {
+      "conclusion": "The actual honeycomb transfer operator has the stated polynomial eigenvalue, expressed by an eigenvector that is required to be nonzero.",
+      "correspondence": "The frozen target implements the marked basis and Eq. (2.34)–(2.35) factors. Its scalar agrees with Eq. (5.21) in Potts normalization.",
+      "definitions": "Section II, printed pp. 9–12 and 15–16, supplies the labelled partitions, cyclic seam, join and detach operators, and ordered transfer factors.",
+      "hypotheses": "The quantified widths are natural, even and at least two. The target works over two independent indeterminates with the source degree fixed at L−1.",
+      "reviewer": "site-review-0Bt4m4Q_aoRMBgjDSwUEhYj9t4TpDIVzReWqwQLpxQg",
+      "scope": "The recorded proposition covers the toroidal honeycomb degree-(L−1) block including the documented degenerate width-two extension. Square strips and amplitudes have separate coordinates.",
+      "source_statement": "Section V.C, printed p. 32, states the honeycomb conjecture after (5.20). The last line of (5.21) is its Potts form."
+    },
+    "dependencies": "The frozen Target.lean imports only Mathlib definitions. The distinct all-width proof citation pins the TrureTuring revision and declaration.",
+    "domains": "Widths are natural numbers. States are labelled cyclic partitions encoded by Fin L maps. The free module uses the integer polynomial ring in independent Potts variables.",
+    "nonvacuity": "Even widths two and four meet the hypotheses, and the identity permutation gives a native state with a nonzero basis vector. The final existential requires w ≠ 0.",
+    "preparer": "site-publication-6a5f2f91f13548b0ff6482326c4f78fb2a394e9f",
+    "reviewer": "site-review-0Bt4m4Q_aoRMBgjDSwUEhYj9t4TpDIVzReWqwQLpxQg",
+    "source_sha256": "1668a279ecb0e42b065a5c60de1f9040f82381f886946467666d2db1fab875f4",
+    "target_digest": "6d503f6a559e515884e0733ff1d9124b8a1fdad92635c78bd996074849e3eab5"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Shu-Chiuan Chang",
+      "Robert Shrock"
+    ],
+    "locator": "§V.C, printed p. 32, honeycomb conjecture after equation (5.20) and its Potts form in the last line of equation (5.21).",
+    "path": "README.md",
+    "prior_credit": "Chang and Shrock computed the eigenvalue at width four and conjectured it for all toroidal honeycomb widths in §V.C. TrureTuring gives an all-width Lean proof in ChangShrockToroidalHoneycomb.result at the cited revision.",
+    "revision": "6a5f2f91f13548b0ff6482326c4f78fb2a394e9f",
+    "sha256": "1668a279ecb0e42b065a5c60de1f9040f82381f886946467666d2db1fab875f4"
+  },
+  "source_digest": "1668a279ecb0e42b065a5c60de1f9040f82381f886946467666d2db1fab875f4",
+  "sources": {
+    "README.md": {
+      "sha256": "1668a279ecb0e42b065a5c60de1f9040f82381f886946467666d2db1fab875f4"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.GroupTheory.Perm.Sign\nimport Mathlib.Algebra.MvPolynomial.Basic\nimport Mathlib.Algebra.BigOperators.Fin\n\n/-- The coefficient ring with independent Potts variables `q` and `v`. -/\nabbrev ChangShrockHoneycomb.Coeff := MvPolynomial (Fin 2) ℤ\n\nnoncomputable def ChangShrockHoneycomb.q : ChangShrockHoneycomb.Coeff := MvPolynomial.X 0\nnoncomputable def ChangShrockHoneycomb.v : ChangShrockHoneycomb.Coeff := MvPolynomial.X 1\n\n/-- Adjacency on the cyclic slice, including the bond across the seam. -/\ndef ChangShrockHoneycomb.Adjacent {L : ℕ} (i j : Fin L) : Prop :=\n  (i.val + 1) % L = j.val ∨ (j.val + 1) % L = i.val\n\n/-- Zero denotes the unmarked singleton. A degree `L - 1` state either has all\nsingletons or one adjacent double block carrying a single mark. -/\ndef ChangShrockHoneycomb.Native (L : ℕ) [NeZero L] (f : Fin L → Fin L) : Prop :=\n  (∃ σ : Equiv.Perm (Fin L), f = σ) ∨\n  ∃ (σ : Equiv.Perm (Fin L)) (i j : Fin L),\n    i ≠ j ∧ ChangShrockHoneycomb.Adjacent i j ∧ σ i = 0 ∧\n      f = Function.update (σ : Fin L → Fin L) i (σ j)\n\nabbrev ChangShrockHoneycomb.State (L : ℕ) [NeZero L] :=\n  {f : Fin L → Fin L // ChangShrockHoneycomb.Native L f}\n\nabbrev ChangShrockHoneycomb.Space (L : ℕ) [NeZero L] :=\n  ChangShrockHoneycomb.State L →₀ ChangShrockHoneycomb.Coeff\n\n/-- A basis vector, with configurations outside the degree block mapped to zero. -/\nnoncomputable def ChangShrockHoneycomb.ket {L : ℕ} [NeZero L]\n    (f : Fin L → Fin L) : ChangShrockHoneycomb.Space L :=\n  open Classical in\n  if h : ChangShrockHoneycomb.Native L f then Finsupp.single ⟨f, h⟩ 1 else 0\n\n/-- Join the components of two sites, preserving the degree. -/\nnoncomputable def ChangShrockHoneycomb.join {L : ℕ} [NeZero L] (i j : Fin L) :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  Finsupp.linearCombination ChangShrockHoneycomb.Coeff fun s =>\n    if s.val i = s.val j then Finsupp.single s 1\n    else if s.val i = 0 then ChangShrockHoneycomb.ket (Function.update s.val i (s.val j))\n    else if s.val j = 0 then ChangShrockHoneycomb.ket (Function.update s.val j (s.val i))\n    else 0\n\n/-- Detach a site, weighting a closed unmarked component by `q`. -/\nnoncomputable def ChangShrockHoneycomb.detach {L : ℕ} [NeZero L] (i : Fin L) :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  Finsupp.linearCombination ChangShrockHoneycomb.Coeff fun s =>\n    if s.val i = 0 then ChangShrockHoneycomb.q • Finsupp.single s 1\n    else if ∃ j, j ≠ i ∧ s.val j = s.val i then\n      ChangShrockHoneycomb.ket (Function.update s.val i 0)\n    else 0\n\n/-- The longitudinal product of equation (2.34), in increasing site order. -/\nnoncomputable def ChangShrockHoneycomb.vertical (L : ℕ) [NeZero L] :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  (List.ofFn fun i : Fin L =>\n    ChangShrockHoneycomb.v • (1 : Module.End ChangShrockHoneycomb.Coeff\n      (ChangShrockHoneycomb.Space L)) + ChangShrockHoneycomb.detach i).prod\n\n/-- The first and second transverse products of equation (2.34), using zero-based sites. -/\nnoncomputable def ChangShrockHoneycomb.horizontal (L : ℕ) [NeZero L] (second : Bool) :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  (List.ofFn fun k : Fin (L / 2) =>\n    (1 : Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L)) +\n      ChangShrockHoneycomb.v •\n        ChangShrockHoneycomb.join (Fin.ofNat L (2 * k.val + if second then 1 else 0))\n          (Fin.ofNat L (2 * k.val + (if second then 1 else 0) + 1))).prod\n\n/-- The honeycomb transfer operator of equation (2.35) in degree `L - 1`. -/\nnoncomputable def ChangShrockHoneycomb.transfer (L : ℕ) [NeZero L] :\n    Module.End ChangShrockHoneycomb.Coeff (ChangShrockHoneycomb.Space L) :=\n  (ChangShrockHoneycomb.vertical L * ChangShrockHoneycomb.horizontal L true) *\n    (ChangShrockHoneycomb.vertical L * ChangShrockHoneycomb.horizontal L false)\n\n/-- The honeycomb eigenvalue conjecture of Chang–Shrock, equation (5.21). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (L : ℕ) (hL : 2 ≤ L) (_hEven : Even L),\n    letI : NeZero L := ⟨by omega⟩\n    ∃ w : ChangShrockHoneycomb.Space L, w ≠ 0 ∧\n      ChangShrockHoneycomb.transfer L w =\n        (ChangShrockHoneycomb.v ^ (2 * (L - 1)) *\n          (ChangShrockHoneycomb.v + ChangShrockHoneycomb.q) ^ 2) • w\n",
+    "state": "preparing",
+    "target_digest": "6d503f6a559e515884e0733ff1d9124b8a1fdad92635c78bd996074849e3eab5"
+  },
+  "target_id": "proposition"
+}

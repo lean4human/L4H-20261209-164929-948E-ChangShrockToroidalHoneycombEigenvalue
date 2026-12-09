@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The Potts form is defined at v equal to zero as a polynomial. The Tutte change of variables is used to identify the expression of the source.",
+      "clause": "potts-coefficients",
+      "conclusion": "The operator and scalar are compared over the same coefficient ring, and the equality uses its scalar action on the degree block.",
+      "definitions": "MvPolynomial (Fin 2) ℤ is the integer polynomial ring on two generators, with q at index zero and v at index one.",
+      "dependencies": "The ring and its two generators are defined using Mathlib. Equations (1.12) and (1.16)–(1.18) specify the change to Potts normalization.",
+      "hypotheses": "The Potts variables are independent. The statement uses the polynomial matrix of the source and places no numerical restrictions on either variable.",
+      "nonvacuity": "The coefficient ring has distinct zero and one, so its coordinate one defines a nonzero vector on an existing basis state.",
+      "quantifiers": "The two indeterminates belong to a single coefficient ring fixed uniformly across every admissible width.",
+      "scope_and_credit": "Chang and Shrock give the Potts and Tutte conventions on printed pp. 5–6. The integer polynomial ring models their formal Potts weights.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At width two, the cyclic adjacency relation identifies the two orientations of the pair and yields a single marked double-block state.",
+      "clause": "labelled-degree-block",
+      "conclusion": "State is the subtype of native maps. Finsupp over these states is the free module on the labelled degree-(L−1) basis.",
+      "definitions": "Zero is the unique unmarked label on a permutation state. Updating its site to the adjacent site label gives the marked double block and preserves the remaining marked singletons.",
+      "dependencies": "The cyclic adjacency predicate uses modulo L. Equation (2.16) gives the three width-two states and (2.18) lists the distinct marks at width four.",
+      "hypotheses": "Having L−1 distinct marked components on L sites leaves either one unmarked site or one repeated mark on a cyclically adjacent pair.",
+      "nonvacuity": "The identity permutation provides a native singleton state for every allowed width, and its Finsupp basis vector has coefficient one there.",
+      "quantifiers": "For each admissible L the basis ranges over every native map of the L slice sites, retaining all permutations of the L−1 marks.",
+      "scope_and_credit": "Section II requires all arrangements of the distinct color marks on printed pp. 9–12. The target uses the toroidal noncrossing block.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The periodic pair from L to 1 is treated by the same join as interior bonds. At width two the two layers use the same pair in opposite orders.",
+      "clause": "join",
+      "conclusion": "Merging distinct marked blocks loses a mark and projects to zero. Merging an unmarked site into its neighbor preserves the degree.",
+      "definitions": "join preserves equal labels, updates the unmarked endpoint when one endpoint has label zero, and vanishes on two different nonzero labels.",
+      "dependencies": "join extends the basis action by Finsupp.linearCombination, with ket selecting basis vectors and projecting out of the block.",
+      "hypotheses": "The join factors use neighboring endpoints in the native degree block. The projection ket keeps the result only when the native degree predicate holds.",
+      "nonvacuity": "The join has a value on every native basis state. In particular, a marked double-block state on the indicated bond is fixed by the join.",
+      "quantifiers": "For each admissible width the horizontal factors apply the join to both endpoints of each of their cyclic bonds.",
+      "scope_and_credit": "Section II on p. 15 defines the adjacent joins and the toroidal seam. The proof obligation uses just the bonds in the honeycomb layers.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At width two and degree one the detach still splits the marked pair into one marked and one unmarked singleton.",
+      "clause": "detach",
+      "conclusion": "The site detach closes an unmarked component with weight q, splits one site from a marked pair, or projects away a lost mark.",
+      "definitions": "A zero label contributes q. A nonzero label shared by two sites allows the chosen site to be updated to zero. A unique nonzero label gives zero.",
+      "dependencies": "detach uses the coefficient q and ket on the updated native map. Section II and equation (2.34) specify the site detach in each vertical factor.",
+      "hypotheses": "Every native state has either an unmarked singleton or one marked double block, so these cases cover the degree-preserving detach action.",
+      "nonvacuity": "At every admissible width, a singleton basis state with one chosen unmarked site provides an instance of the q-weighted branch.",
+      "quantifiers": "For each width, the vertical product applies a factor built from the detach at each of the L sites of the slice.",
+      "scope_and_credit": "The source uses longitudinal detach for the Potts operator. The target describes the degree-(L−1) part, with degree loss sent to zero.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At width two each horizontal list contains one factor and both vertical lists retain two factors, so the two-layer formula is defined.",
+      "clause": "ordered-transfer",
+      "conclusion": "The product uses (V H₂)(V H₁) in the order of Eq. (2.35). Multiplication of module endomorphisms applies the right factor first.",
+      "definitions": "The two horizontal products pair sites (2i−1,2i) and (2i,2i+1) with cyclic indexing, and the vertical product has factors vI+D_i.",
+      "dependencies": "vertical and horizontal use ordered List.ofFn products, and transfer uses their compositions without a change to the operator definitions.",
+      "hypotheses": "The factor indexed last in H₂ uses the cyclic identification of L+1 with 1. Lean converts the one-based sites to zero-based Fin L.",
+      "nonvacuity": "At widths two and four the index lists are nonempty. The endomorphism ring provides an identity operator on the free module.",
+      "quantifiers": "For each even L the vertical layer has L factors and each of the first and second horizontal layers has L/2 factors.",
+      "scope_and_credit": "Chang and Shrock give the three products in equation (2.34) and the honeycomb composition in equation (2.35), printed p. 16.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Width four is the smallest nondegenerate case in the source. Width two uses the unmodified cyclic formulas (2.34)–(2.35).",
+      "clause": "admissible-widths",
+      "conclusion": "The quantified obligation includes every nondegenerate honeycomb width and the explicitly described degenerate width-two operator.",
+      "definitions": "L is the transverse width L_y. The degree is fixed at L−1 by the native state space. The eigenvalue is independent of longitudinal length.",
+      "dependencies": "The natural width bound supplies the nonzero-width instance used by Fin, modulo indexing and the degree-block construction.",
+      "hypotheses": "The source requires even transverse width on p. 15. The bound 2 ≤ L allows the least positive even width and provides NeZero L.",
+      "nonvacuity": "Both L=2 and L=4 satisfy the hypotheses, and the singleton state given by the identity permutation exists at every admitted L.",
+      "quantifiers": "The proposition quantifies over every natural L with 2 ≤ L and Even L, and the existential vector depends on L.",
+      "scope_and_credit": "Section V.C states the conjecture for all toroidal honeycomb strips. The width-two convention is documented in the frozen assumptions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Width four is the example in equation (5.20), and the formal operator at width two gives the same expression specialized to L=2.",
+      "clause": "eigenvalue-and-direction",
+      "conclusion": "The positive proposition asserts Tw = λw for a nonzero w. This is the honeycomb eigenvalue on the last line of equation (5.21).",
+      "definitions": "The scalar is the polynomial v raised to 2(L−1), multiplied by the square of v+q. Lean represents scalar multiplication by •.",
+      "dependencies": "Equations (1.12) and (1.16)–(1.18) turn the Tutte value x² into the Potts value in (5.21). Target.lean states the obligation without a proof dependency on TrureTuring.",
+      "hypotheses": "The proposed eigenvalue is in the formal Potts coefficient ring. The vector satisfies the separate hypothesis w ≠ 0 in the conclusion.",
+      "nonvacuity": "The witness is required to be nonzero, so the zero vector cannot satisfy the claimed existential statement.",
+      "quantifiers": "For each even natural L at least two, the conclusion asks for at least one vector in the defined degree-(L−1) space.",
+      "scope_and_credit": "The width-four calculation and conjecture are by Shu-Chiuan Chang and Robert Shrock. The all-width Lean proof is the separately cited TrureTuring declaration.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ad58b57b4786f8b8fc8ed0d11db83c5467daf1b763d542a66eda28d29ab6f916",
+  "repository": "lean4human/L4H-20261209-164929-948E-ChangShrockToroidalHoneycombEigenvalue",
+  "reviewer_operation": "site-review-0Bt4m4Q_aoRMBgjDSwUEhYj9t4TpDIVzReWqwQLpxQg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The last line of Eq. (5.21) gives the honeycomb eigenvalue asserted after Eq. (5.20) for the degree-(L−1) block. Eq. (1.12) and (1.16)–(1.18) match its Tutte and Potts expressions. Section II determines the distinct labels, degree restriction, even transverse widths, cyclic seam, and the order of the join–detach factors. The frozen assumptions explicitly extend those factors to the degenerate width two. The conclusion quantifies the full admitted width range and asserts a nonzero eigenvector. The preceding square-lattice conjecture and the archive follow-ups on multiplicities and amplitudes have independent scope.",
+  "source_digest": "1668a279ecb0e42b065a5c60de1f9040f82381f886946467666d2db1fab875f4",
+  "target_id": "proposition"
+}
