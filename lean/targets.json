@@ -24,6 +24,30 @@
           "value": "转移矩阵的特征值决定条带配分函数中的各项贡献。确定这一特征值，可在各个允许的宽度下给出 $L-1$ 次转移块特征多项式的一个显式因子。"
         }
       },
+      "review": {
+        "boundary_cases": "The preprint identifies L=4 as the least nondegenerate honeycomb width. At L=2 the same two-layer formulas use the two orientations of the unique transverse pair.",
+        "correspondence": {
+          "conclusion": "The actual honeycomb transfer operator has the stated polynomial eigenvalue, expressed by an eigenvector that is required to be nonzero.",
+          "correspondence": "The frozen target implements the marked basis and Eq. (2.34)–(2.35) factors. Its scalar agrees with Eq. (5.21) in Potts normalization.",
+          "definitions": "Section II, printed pp. 9–12 and 15–16, supplies the labelled partitions, cyclic seam, join and detach operators, and ordered transfer factors.",
+          "hypotheses": "The quantified widths are natural, even and at least two. The target works over two independent indeterminates with the source degree fixed at L−1.",
+          "reviewer": "site-review-0Bt4m4Q_aoRMBgjDSwUEhYj9t4TpDIVzReWqwQLpxQg",
+          "scope": "The recorded proposition covers the toroidal honeycomb degree-(L−1) block including the documented degenerate width-two extension. Square strips and amplitudes have separate coordinates.",
+          "source_statement": "Section V.C, printed p. 32, states the honeycomb conjecture after (5.20). The last line of (5.21) is its Potts form."
+        },
+        "dependencies": "The frozen Target.lean imports only Mathlib definitions. The distinct all-width proof citation pins the TrureTuring revision and declaration.",
+        "domains": "Widths are natural numbers. States are labelled cyclic partitions encoded by Fin L maps. The free module uses the integer polynomial ring in independent Potts variables.",
+        "evidence": {
+          "audit_sha256": "a1cbb36e8467ef067a0c1abb735b3cb126e81f03c935886a992f977924f5ac06",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ad58b57b4786f8b8fc8ed0d11db83c5467daf1b763d542a66eda28d29ab6f916"
+        },
+        "nonvacuity": "Even widths two and four meet the hypotheses, and the identity permutation gives a native state with a nonzero basis vector. The final existential requires w ≠ 0.",
+        "preparer": "site-publication-6a5f2f91f13548b0ff6482326c4f78fb2a394e9f",
+        "reviewer": "site-review-0Bt4m4Q_aoRMBgjDSwUEhYj9t4TpDIVzReWqwQLpxQg",
+        "source_sha256": "1668a279ecb0e42b065a5c60de1f9040f82381f886946467666d2db1fab875f4",
+        "target_digest": "6d503f6a559e515884e0733ff1d9124b8a1fdad92635c78bd996074849e3eab5"
+      },
       "source": {
         "authors": [
           "Shu-Chiuan Chang",
@@ -35,7 +59,7 @@
         "revision": "6a5f2f91f13548b0ff6482326c4f78fb2a394e9f",
         "sha256": "1668a279ecb0e42b065a5c60de1f9040f82381f886946467666d2db1fab875f4"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "6d503f6a559e515884e0733ff1d9124b8a1fdad92635c78bd996074849e3eab5"
     }
   }
